@@ -10,6 +10,8 @@ import { DocList, DocNew, DocDetail } from './pages/Docs.jsx';
 import { Masters, Periods, Settings } from './pages/Admin.jsx';
 import { ReportsIndex, Report } from './pages/Reports.jsx';
 import { Audit, Findings, Finding, AuditLog } from './pages/Audit.jsx';
+import { UsersAdmin, Account, MyHome, MyPayslips, PayslipView, P9View, MyLeave, HrHome, HrEmployees, HrEmployee, HrLeave, HrPayChanges, HrPayroll, HrPayslips, HrReports, HrOverrides } from './pages/People.jsx';
+import { Integrations, IntegrationConfig, Activity, Mpesa, Etims, Banks, Webhooks } from './pages/Integrations.jsx';
 
 export const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
@@ -36,7 +38,7 @@ export default function App() {
       const r = await get('/me', { quiet: true });
       setCsrf(r.csrf);
       setMe(r.user ? { ...r.user, company: r.company } : null);
-      if (r.user) setMeta(await get('/meta', { quiet: true }));
+      if (r.user) setMeta(['employee', 'hr'].includes(r.user.role) ? { kinds: {}, company: r.company } : await get('/meta', { quiet: true }));
     } catch (_) { setMe(null); }
   }, []);
   useEffect(() => { loadSession(); }, [loadSession]);
@@ -58,7 +60,25 @@ export default function App() {
       ) : !meta ? <div className="empty">Loading…</div> : (
         <Layout>
           <Routes>
-            <Route path="/" element={<Dashboard />} />
+            <Route path="/" element={me.role === 'employee' ? <Navigate to="/my" replace /> : me.role === 'hr' ? <Navigate to="/hr" replace /> : <Dashboard />} />
+            <Route path="/account" element={<Account />} />
+            <Route path="/users" element={<UsersAdmin />} />
+            <Route path="/my" element={<MyHome />} />
+            <Route path="/my/payslips" element={<MyPayslips />} />
+            <Route path="/my/payslips/:run" element={<PayslipView self />} />
+            <Route path="/my/p9" element={<P9View self />} />
+            <Route path="/my/leave" element={<MyLeave />} />
+            <Route path="/hr" element={<HrHome />} />
+            <Route path="/hr/employees" element={<HrEmployees />} />
+            <Route path="/hr/employees/:id" element={<HrEmployee />} />
+            <Route path="/hr/employees/:id/payslips/:run" element={<PayslipView />} />
+            <Route path="/hr/employees/:id/p9" element={<P9View />} />
+            <Route path="/hr/leave" element={<HrLeave />} />
+            <Route path="/hr/pay-changes" element={<HrPayChanges />} />
+            <Route path="/hr/payroll" element={<HrPayroll />} />
+            <Route path="/hr/payslips" element={<HrPayslips />} />
+            <Route path="/hr/reports" element={<HrReports />} />
+            <Route path="/hr/overrides" element={<HrOverrides />} />
             <Route path="/login" element={<Navigate to="/" replace />} />
             <Route path="/docs/:kind" element={<DocList />} />
             <Route path="/docs/:kind/new" element={<DocNew />} />
@@ -72,6 +92,13 @@ export default function App() {
             <Route path="/audit/findings" element={<Findings />} />
             <Route path="/audit/findings/:id" element={<Finding />} />
             <Route path="/audit/log" element={<AuditLog />} />
+            <Route path="/integrations" element={<Integrations />} />
+            <Route path="/integrations/config/:id" element={<IntegrationConfig />} />
+            <Route path="/integrations/activity" element={<Activity />} />
+            <Route path="/integrations/mpesa" element={<Mpesa />} />
+            <Route path="/integrations/etims" element={<Etims />} />
+            <Route path="/integrations/banks" element={<Banks />} />
+            <Route path="/integrations/webhooks" element={<Webhooks />} />
             <Route path="*" element={<div className="card empty">Page not found</div>} />
           </Routes>
         </Layout>

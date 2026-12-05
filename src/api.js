@@ -21,7 +21,8 @@ export async function api(path, { method = 'GET', body, quiet = false } = {}) {
   if (!res.ok) {
     const e = new Error((data && data.error) || `Request failed (${res.status})`);
     e.status = res.status;
-    if (!quiet) onToast(e.message, 'error');
+    if (data && data.override_required) e.overridable = true;
+    if (!quiet && !e.overridable) onToast(e.message, 'error');
     throw e;
   }
   return data;
@@ -29,3 +30,13 @@ export async function api(path, { method = 'GET', body, quiet = false } = {}) {
 export const get = (p, o) => api(p, o);
 export const post = (p, body, o) => api(p, { method: 'POST', body: body || {}, ...o });
 export const put = (p, body, o) => api(p, { method: 'PUT', body, ...o });
+export const del = (p, o) => api(p, { method: 'DELETE', ...o });
+/** Run fn(extra); if the server says a super user may override the control, ask for the reason and retry with it. */
+export async function overridable(fn) {
+  try { return await fn({}); } catch (e) {
+    if (!e.overridable) throw e;
+    const reason = window.prompt(`${e.message}\n\nYou have super rights, so you may override this control. The override is recorded with your name and reason and flagged for audit review.\n\nReason (at least 10 characters):`);
+    if (!reason || reason.trim().length < 10) { onToast(e.message, 'error'); throw e; }
+    return fn({ override_reason: reason.trim() });
+  }
+}

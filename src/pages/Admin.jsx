@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Michael Ngaru. All rights reserved.
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { get, post, put } from '../api.js';
+import { get, post, put, overridable } from '../api.js';
 import { useApp } from '../App.jsx';
 import DataTable from '../components/DataTable.jsx';
 import Field from '../components/Field.jsx';
@@ -56,7 +56,7 @@ export function Periods() {
   const { toast, role } = useApp(); const [rows, setRows] = useState(null);
   const load = () => get('/periods').then(r => setRows(Array.isArray(r) ? r : r.rows || [])).catch(() => setRows([]));
   useEffect(() => { load(); }, []);
-  const act = async (p, a) => { try { await post(`/periods/${p}/${a}`); toast(`Period ${p} ${a === 'close' ? 'closed' : 'reopened'}`); load(); } catch (_) { /* toast shown */ } };
+  const act = async (p, a) => { try { await overridable(x => post(`/periods/${p}/${a}`, x)); toast(`Period ${p} ${a === 'close' ? 'closed' : 'reopened'}`); load(); } catch (_) { /* toast shown */ } };
   const can = ['admin', 'accountant', 'manager'].includes(role);
   if (!rows) return <div className="empty">Loading…</div>;
   return (
