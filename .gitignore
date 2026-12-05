@@ -55,3 +55,4 @@ tmp/
 test/
 .qodo
 package-lock.json
+dist
