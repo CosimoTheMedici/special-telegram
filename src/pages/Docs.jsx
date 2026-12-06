@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Michael Ngaru. All rights reserved.
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { get, post } from '../api.js';
+import { get, post, overridable } from '../api.js';
 import { useApp } from '../App.jsx';
+import { SalePanel, PaymentPanel } from './Integrations.jsx';
 import DataTable from '../components/DataTable.jsx';
 import Field from '../components/Field.jsx';
 import { cell, money } from '../format.js';
@@ -65,7 +66,7 @@ export function DocDetail() {
   if (d === false) return <div className="card empty">Document not found</div>;
   const act = async (a, body, msg) => {
     setBusy(true);
-    try { await post(`/docs/${kind}/${id}/${a}`, body); toast(msg); await load(); } catch (_) { /* toast shown */ } finally { setBusy(false); }
+    try { await overridable(x => post(`/docs/${kind}/${id}/${a}`, { ...body, ...x })); toast(msg); await load(); } catch (_) { /* toast shown */ } finally { setBusy(false); }
   };
   const A = d.actions || {};
   const title = (meta.kinds[kind] && meta.kinds[kind].title) || kind;
@@ -83,6 +84,8 @@ export function DocDetail() {
           }}>Reverse</button>}
         </div>
       </div>
+      {kind === 'sale' && <SalePanel id={id} status={d.doc.status} />}
+      {kind === 'payment' && <PaymentPanel id={id} status={d.doc.status} kind={d.doc.kind} />}
       {d.lines && d.lines.rows && d.lines.rows.length > 0 && <div className="card"><h3>Lines</h3><DataTable columns={d.lines.columns} rows={d.lines.rows} /></div>}
       {d.journal && <div className="card"><h3>Journal J{d.journal.no}</h3>
         <div className="tw"><table><thead><tr><th>Account</th><th className="r">Debit</th><th className="r">Credit</th><th>Memo</th></tr></thead>
