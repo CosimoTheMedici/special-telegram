@@ -1,10 +1,11 @@
-// Copyright (c) 2026 Michael Ngaru. All rights reserved.
+// Copyright (c) 2026 Refours System. All rights reserved.
 import React, { useEffect, useState, useCallback, createContext, useContext } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { get, post, setCsrf, setToast, setUnauth } from './api.js';
 import Layout from './components/Layout.jsx';
 import Toasts from './components/Toasts.jsx';
 import Login from './pages/Login.jsx';
+import Modules from './pages/Modules.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import { DocList, DocNew, DocDetail } from './pages/Docs.jsx';
 import { Masters, Periods, Settings } from './pages/Admin.jsx';
@@ -61,6 +62,7 @@ export default function App() {
         <Layout>
           <Routes>
             <Route path="/" element={me.role === 'employee' ? <Navigate to="/my" replace /> : me.role === 'hr' ? <Navigate to="/hr" replace /> : <Dashboard />} />
+            <Route path="/modules" element={<Modules />} />
             <Route path="/account" element={<Account />} />
             <Route path="/users" element={<UsersAdmin />} />
             <Route path="/my" element={<MyHome />} />

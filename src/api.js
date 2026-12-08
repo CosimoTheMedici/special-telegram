@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Michael Ngaru. All rights reserved.
+// Copyright (c) 2026 Refours System. All rights reserved.
 let csrf = '';
 let onToast = () => {};
 let onUnauth = () => {};

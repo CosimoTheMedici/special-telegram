@@ -1,25 +1,33 @@
-// Copyright (c) 2026 Michael Ngaru. All rights reserved.
+// Copyright (c) 2026 Refours System. All rights reserved.
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { get, post, put, overridable } from '../api.js';
 import { useApp } from '../App.jsx';
 import DataTable from '../components/DataTable.jsx';
 import Field from '../components/Field.jsx';
+import Icon from '../components/Icons.jsx';
+import PageHead from '../components/PageHead.jsx';
 
 const OPTS = {
   type: ['asset', 'liability', 'equity', 'income', 'expense'], kind: ['raw', 'finished', 'byproduct'], grain: ['wheat', 'maize'],
   role: ['admin', 'clerk', 'accountant', 'manager', 'auditor'], dept: ['production', 'admin'], active: ['1', '0'], vat_code: ['Z', 'S', 'E'],
 };
 const SKIP = new Set(['id', 'balance', 'stock', 'stock_qty', 'stock_value', 'value', 'failed', 'locked']);
+const BLURB = { accounts: 'Review the chart of accounts and posting rules.', customers: 'Review customer records, KRA PINs and agreed credit terms.', suppliers: 'Review supplier records, KRA PINs and payment terms.', items: 'Review grain, raw materials and finished products.', employees: 'Review employee records and payroll details.', users: 'Manage user accounts and roles.' };
+const SINGULAR = { accounts: 'Account', customers: 'Customer', suppliers: 'Supplier', items: 'Item', employees: 'Employee', users: 'User' };
 const TITLES = { accounts: 'Chart of accounts', customers: 'Customers', suppliers: 'Suppliers', items: 'Items (grain and products)', employees: 'Employees', users: 'Users' };
 
 export function Masters() {
   const { name } = useParams(); const { toast, role } = useApp();
   const [d, setD] = useState(null); const [editing, setEditing] = useState(null); const [vals, setVals] = useState({});
+  const [q, setQ] = useState(''); const [st, setSt] = useState('');
   const canEdit = role === 'admin' || (role === 'accountant' && name !== 'users');
   const load = () => get(`/masters/${name}`).then(setD).catch(() => setD({ columns: [], rows: [] }));
-  useEffect(() => { setD(null); setEditing(null); load(); }, [name]); // eslint-disable-line
+  useEffect(() => { setD(null); setEditing(null); setQ(''); setSt(''); load(); }, [name]); // eslint-disable-line
   if (!d) return <div className="empty">Loading…</div>;
+  const hasActive = d.columns.some(([k]) => k === 'active');
+  const shown = d.rows.filter(r => (!q || JSON.stringify(Object.values(r)).toLowerCase().includes(q.toLowerCase()))
+    && (!st || String(r.active === true ? 1 : r.active === false ? 0 : r.active) === st));
   const cols = d.columns.filter(([k]) => !SKIP.has(k));
   const toField = ([k, l, f]) => (OPTS[k]
     ? { name: k, label: l, type: 'select', options: OPTS[k].map(o => [o, o]), required: k !== 'active' }
@@ -41,13 +49,22 @@ export function Masters() {
   };
   return (
     <>
-      <div className="head"><h1>{TITLES[name] || name}</h1>{canEdit && !editing && <button className="btn primary" onClick={() => open(null)}>+ New</button>}</div>
+      <PageHead eyebrow="MASTER DATA" title={TITLES[name] || name} sub={BLURB[name]}>{canEdit && !editing && <button className="btn primary" onClick={() => open(null)}>+ New</button>}</PageHead>
       {editing && <form className="card" onSubmit={save}>
         <h3>{editing.id ? 'Edit' : 'New'}</h3>
         <div className="formgrid">{fields.map(f => <Field key={f.name} f={f} value={vals[f.name]} onChange={v => setVals(s => ({ ...s, [f.name]: v }))} />)}</div>
         <div className="actions"><button className="btn primary">Save</button><button type="button" className="btn" onClick={() => setEditing(null)}>Cancel</button></div>
       </form>}
-      <div className="card"><DataTable columns={d.columns} rows={d.rows} onRow={canEdit ? open : undefined} /></div>
+      <div className="card tcard">
+        <div className="toolbar">
+          <h2>{SINGULAR[name] || 'Record'} register <span className="count">{shown.length} {shown.length === 1 ? (SINGULAR[name] || 'record').toLowerCase() : (TITLES[name] === 'Chart of accounts' ? 'accounts' : (SINGULAR[name] || 'record').toLowerCase() + 's')}</span></h2>
+          <div className="tools">
+            <label className="search"><Icon n="search" size={15} /><input value={q} onChange={e => setQ(e.target.value)} placeholder={`Search ${(TITLES[name] || name).toLowerCase()}`} aria-label="Search" /></label>
+            {hasActive && <label className="filter"><Icon n="filter" size={15} /><select value={st} onChange={e => setSt(e.target.value)} aria-label="Filter by status"><option value="">All statuses</option><option value="1">Active</option><option value="0">Inactive</option></select></label>}
+          </div>
+        </div>
+        <DataTable columns={d.columns} rows={shown} onRow={canEdit ? open : undefined} empty={q || st ? 'No matches' : 'No records'} />
+      </div>
     </>
   );
 }

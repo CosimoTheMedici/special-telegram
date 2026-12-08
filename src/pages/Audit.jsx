@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Michael Ngaru. All rights reserved.
+// Copyright (c) 2026 Refours System. All rights reserved.
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { get, post } from '../api.js';
