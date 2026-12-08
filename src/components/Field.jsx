@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Michael Ngaru. All rights reserved. Proprietary and confidential; see LICENSE.
+// Copyright (c) 2026 Refours System. All rights reserved. Proprietary and confidential; see LICENSE.
 import React from 'react';
 
 export function LinesEditor({ value, onChange, options }) {

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Michael Ngaru. All rights reserved.
+// Copyright (c) 2026 Refours System. All rights reserved.
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { get, post, overridable } from '../api.js';
@@ -7,6 +7,7 @@ import { SalePanel, PaymentPanel } from './Integrations.jsx';
 import DataTable from '../components/DataTable.jsx';
 import Field from '../components/Field.jsx';
 import { cell, money } from '../format.js';
+import PageHead from '../components/PageHead.jsx';
 
 const STATUSES = ['', 'pending', 'posted', 'rejected'];
 
@@ -17,7 +18,7 @@ export function DocList() {
   const title = (meta.kinds[kind] && meta.kinds[kind].title) || kind;
   return (
     <>
-      <div className="head"><h1>{title}</h1><Link className="btn primary" to={`/docs/${kind}/new`}>+ New</Link></div>
+      <PageHead eyebrow="TRANSACTIONS" title={title} sub="Create, review and approve documents."><Link className="btn primary" to={`/docs/${kind}/new`}>+ New</Link></PageHead>
       <div className="chips" style={{ marginBottom: 10 }}>{STATUSES.map(s => <button key={s} className={`chip ${status === s ? 'on' : ''}`} onClick={() => setStatus(s)} style={{ border: 0, cursor: 'pointer' }}>{s || 'All'}</button>)}</div>
       <div className="card">{!d ? <div className="empty">Loading…</div> : <DataTable columns={d.columns} rows={d.rows} onRow={r => nav(`/docs/${kind}/${r.id}`)} />}</div>
     </>
@@ -86,7 +87,7 @@ export function DocDetail() {
       </div>
       {kind === 'sale' && <SalePanel id={id} status={d.doc.status} />}
       {kind === 'payment' && <PaymentPanel id={id} status={d.doc.status} kind={d.doc.kind} />}
-      {d.lines && d.lines.rows && d.lines.rows.length > 0 && <div className="card"><h3>Lines</h3><DataTable columns={d.lines.columns} rows={d.lines.rows} /></div>}
+      {d.lines && d.lines.rows && d.lines.rows.length > 0 && <div className="card"><h3>Lines</h3><DataTable paginate={false} columns={d.lines.columns} rows={d.lines.rows} /></div>}
       {d.journal && <div className="card"><h3>Journal J{d.journal.no}</h3>
         <div className="tw"><table><thead><tr><th>Account</th><th className="r">Debit</th><th className="r">Credit</th><th>Memo</th></tr></thead>
           <tbody>{(d.journal.lines || []).map((l, i) => <tr key={i}><td>{l.account || `${l.code || ''} ${l.name || ''}`}</td><td className="r num">{l.debit ? money(l.debit) : ''}</td><td className="r num">{l.credit ? money(l.credit) : ''}</td><td>{l.memo}</td></tr>)}</tbody></table></div></div>}

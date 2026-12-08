@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Michael Ngaru. All rights reserved. Proprietary and confidential; see LICENSE.
+// Copyright (c) 2026 Refours System. All rights reserved. Proprietary and confidential; see LICENSE.
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { get, post, put, del, overridable } from '../api.js';
@@ -290,9 +290,9 @@ export function HrPayslips() {
   return <div>
     <h2>Payslips & P9</h2><p className="muted small">Opening another person's payslip or P9 is recorded in the audit log.</p>
     <Wait d={d}>{d => <div className="card"><div className="params"><In label="Pay period"><select value={d.run ? d.run.period : ''} onChange={e => setSp({ period: e.target.value })}>{d.runs.map(r => <option key={r.id}>{r.period}</option>)}</select></In></div>
-      <DataTable columns={[['no', 'No.'], ['name', 'Employee'], ['gross', 'Gross', 'm'], ['paye', 'PAYE', 'm'], ['net', 'Net', 'm']]} rows={d.rows} onRow={r => nav(`/hr/employees/${r.employee_id}/payslips/${d.run.id}`)} /></div>}</Wait>
+      <DataTable paginate={false} columns={[['no', 'No.'], ['name', 'Employee'], ['gross', 'Gross', 'm'], ['paye', 'PAYE', 'm'], ['net', 'Net', 'm']]} rows={d.rows} onRow={r => nav(`/hr/employees/${r.employee_id}/payslips/${d.run.id}`)} /></div>}</Wait>
     <div className="card"><div className="params"><In label="Tax year"><input value={y} onChange={e => setY(e.target.value)} maxLength={4} /></In></div>
-      {p9 && p9.rows ? <DataTable columns={[['no', 'No.'], ['name', 'Employee'], ['kra_pin', 'KRA PIN'], ['months', 'Months', 'n0'], ['gross', 'Gross', 'm'], ['paye', 'PAYE', 'm'], ['net', 'Net', 'm']]} rows={p9.rows} onRow={r => nav(`/hr/employees/${r.employee_id}/p9?year=${y}`)} empty="No posted payroll for this year" /> : <div className="empty">Loading…</div>}</div>
+      {p9 && p9.rows ? <DataTable paginate={false} columns={[['no', 'No.'], ['name', 'Employee'], ['kra_pin', 'KRA PIN'], ['months', 'Months', 'n0'], ['gross', 'Gross', 'm'], ['paye', 'PAYE', 'm'], ['net', 'Net', 'm']]} rows={p9.rows} onRow={r => nav(`/hr/employees/${r.employee_id}/p9?year=${y}`)} empty="No posted payroll for this year" /> : <div className="empty">Loading…</div>}</div>
   </div>;
 }
 export function HrReports() {
@@ -301,7 +301,7 @@ export function HrReports() {
     <h2>Statutory reports</h2>
     <div className="card"><div className="params"><In label="Month"><input type="month" value={period} onChange={e => setPeriod(e.target.value)} /></In>
       <a className="btn" href={`/api/hr/reports/statutory?period=${period}&format=csv`}>Download CSV (PAYE, NSSF, SHIF, AHL)</a></div>
-      {d && d.totals ? <><DataTable columns={[['no', 'No.'], ['name', 'Employee'], ['kra_pin', 'KRA PIN'], ['gross', 'Gross', 'm'], ['paye', 'PAYE', 'm'], ['nssf_ee', 'NSSF (ee)', 'm'], ['nssf_er', 'NSSF (er)', 'm'], ['shif', 'SHIF', 'm'], ['housing_ee', 'AHL (ee)', 'm'], ['housing_er', 'AHL (er)', 'm']]} rows={d.rows} empty="No posted payroll for this month" />
+      {d && d.totals ? <><DataTable paginate={false} columns={[['no', 'No.'], ['name', 'Employee'], ['kra_pin', 'KRA PIN'], ['gross', 'Gross', 'm'], ['paye', 'PAYE', 'm'], ['nssf_ee', 'NSSF (ee)', 'm'], ['nssf_er', 'NSSF (er)', 'm'], ['shif', 'SHIF', 'm'], ['housing_ee', 'AHL (ee)', 'm'], ['housing_er', 'AHL (er)', 'm']]} rows={d.rows} empty="No posted payroll for this month" />
         <p>Totals — PAYE {money(d.totals.paye)} · NSSF {money(d.totals.nssf)} · SHIF {money(d.totals.shif)} · Housing levy {money(d.totals.housing)}</p></> : null}</div>
     <div className="card"><div className="params"><In label="Year"><input value={y} onChange={e => setY(e.target.value)} maxLength={4} /></In><a className="btn" href={`/api/hr/reports/p10?year=${y}&format=csv`}>Download annual P10 working (CSV)</a></div>
       <p className="muted small">The CSVs support your iTax, NSSF, SHA and housing levy returns; check them against each portal's current format before uploading.</p></div>

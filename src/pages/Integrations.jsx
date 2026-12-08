@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Michael Ngaru. All rights reserved. Proprietary and confidential; see LICENSE.
+// Copyright (c) 2026 Refours System. All rights reserved. Proprietary and confidential; see LICENSE.
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, useParams } from 'react-router-dom';
 import { get, post, put, api } from '../api.js';
